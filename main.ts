@@ -4,8 +4,15 @@ import { join } from "node:path";
 const EXCUSE = "I warmed the production cache before deploy; it is now serving the outage at peak efficiency.";
 
 function validate(line: string): void {
-  if (line.trim().length === 0 || line.length > 180 || /[\r\n]/.test(line)) {
-    throw new Error("Excuse must be non-blank, a single line, and at most 180 characters.");
+  if (line.trim().length === 0) {
+    throw new Error("Excuse must be non-blank.");
+  }
+  if (/[\r\n]/.test(line)) {
+    throw new Error("Excuse must be a single line.");
+  }
+  const codePointCount = [...line].length;
+  if (codePointCount > 180) {
+    throw new Error(`Excuse exceeds 180 Unicode code points: found ${codePointCount}.`);
   }
 }
 
